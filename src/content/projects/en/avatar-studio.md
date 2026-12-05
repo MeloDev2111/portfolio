@@ -7,4 +7,5 @@ featured: true
 link: "https://github.com/Chamba-Lab/avatar-studio"
 demo: "https://chamba-lab.github.io/avatar-studio/"
 image: "../../../assets/projects/avatar-studio.webp"
+video: "/media/projects/avatar-studio.mp4"
 ---

@@ -12,6 +12,7 @@ interface Project {
         demo?: string;
         year?: number;
         image?: string | { src: string; width: number; height: number };
+        video?: string;
         featured?: boolean;
         inProgress?: boolean;
     };
@@ -428,6 +429,7 @@ export const ProjectGrid: React.FC<ProjectGridProps> = ({
                             link={project.data.link}
                             demo={project.data.demo}
                             image={project.data.image}
+                            video={project.data.video}
                             featured={project.data.featured}
                             inProgress={project.data.inProgress}
                             priority={index < 3}

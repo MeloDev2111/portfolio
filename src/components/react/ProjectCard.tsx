@@ -24,6 +24,8 @@ interface ProjectCardProps {
     link?: string;
     demo?: string;
     image?: string | { src: string; width: number; height: number };
+    /** Muted 2:1 loop shown over the image while the card is on screen. */
+    video?: string;
     featured?: boolean;
     inProgress?: boolean;
     priority?: boolean;
@@ -35,6 +37,8 @@ interface ProjectCardProps {
  * image: revealed on hover/focus with a mouse, on the first tap on touch screens.
  * A click on the rest of the card opens the first destination (the demo when
  * there is one). Nested <a> tags are invalid, so the card is an <article>.
+ * An optional video loops over the image while the card is on screen; it is
+ * fetched only after the page has loaded and never with reduced motion.
  */
 export const ProjectCard: React.FC<ProjectCardProps> = ({
     title,
@@ -43,6 +47,7 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
     link,
     demo,
     image,
+    video,
     featured,
     inProgress,
     priority = false,
@@ -50,6 +55,10 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
 }) => {
     const [revealed, setRevealed] = useState(false);
     const cardRef = useRef<HTMLElement>(null);
+    const mediaRef = useRef<HTMLDivElement>(null);
+    const videoRef = useRef<HTMLVideoElement>(null);
+    const [videoSrc, setVideoSrc] = useState<string>();
+    const [videoPlaying, setVideoPlaying] = useState(false);
 
     const links = inProgress ? [] : getProjectLinks(labels, link, demo);
     const primary = links[0]?.href;
@@ -78,6 +87,56 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
         return () => document.removeEventListener("pointerdown", close);
     }, [revealed]);
 
+    // Loop the video only while the card is visible. The first fetch waits for
+    // the page load so it never competes with the content above the fold.
+    useEffect(() => {
+        const media = mediaRef.current;
+        if (!video || !media) return;
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+        if (reduce.matches) return;
+
+        let visible = false;
+        let loaded = document.readyState === "complete";
+        const sync = () => {
+            const el = videoRef.current;
+            if (!visible || !loaded) {
+                el?.pause();
+                return;
+            }
+            setVideoSrc(video);
+            if (el) {
+                el.muted = true;
+                el.play().catch(() => {});
+            }
+        };
+        const onLoad = () => {
+            loaded = true;
+            sync();
+        };
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                visible = entry.isIntersecting;
+                sync();
+            },
+            { threshold: 0.5 },
+        );
+        observer.observe(media);
+        if (!loaded) window.addEventListener("load", onLoad, { once: true });
+        return () => {
+            observer.disconnect();
+            window.removeEventListener("load", onLoad);
+        };
+    }, [video]);
+
+    // The src arrives after the observer fired: start once the element has it.
+    useEffect(() => {
+        if (!videoSrc) return;
+        const el = videoRef.current;
+        if (!el) return;
+        el.muted = true;
+        el.play().catch(() => {});
+    }, [videoSrc]);
+
     // Hidden overlays must not catch taps: on touch screens the first tap has to
     // reach the card (to reveal the options), not an invisible link.
     const overlayVisible = revealed
@@ -101,7 +160,10 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
             <div className="absolute inset-0 bento-noise opacity-10 pointer-events-none"></div>
 
             {/* Image / Gradient Placeholder */}
-            <div className="h-48 overflow-hidden bg-gunmetal relative border-b border-white/5">
+            <div
+                ref={mediaRef}
+                className="h-48 overflow-hidden bg-gunmetal relative border-b border-white/5"
+            >
                 {image ? (
                     <img
                         src={typeof image === "string" ? image : image.src}
@@ -126,6 +188,23 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
                             🚀
                         </span>
                     </div>
+                )}
+
+                {video && videoSrc && (
+                    <video
+                        ref={videoRef}
+                        src={videoSrc}
+                        muted
+                        loop
+                        playsInline
+                        preload="none"
+                        aria-hidden="true"
+                        tabIndex={-1}
+                        onPlaying={() => setVideoPlaying(true)}
+                        className={`absolute inset-0 w-full h-full object-cover transition-[opacity,transform] duration-700 ${
+                            videoPlaying ? "opacity-100" : "opacity-0"
+                        } ${!inProgress ? "motion-safe:group-hover:scale-105" : ""}`}
+                    />
                 )}
 
                 {/* Resting tint */}

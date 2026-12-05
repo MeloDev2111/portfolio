@@ -46,6 +46,10 @@ export async function getLocalizedProjects(
                   description: enProject.data.description,
               };
 
+        // public/ paths need the site base (the video is not processed by Astro)
+        const base = import.meta.env.BASE_URL.replace(/\/$/, "");
+        const video = configData.video ? base + configData.video : undefined;
+
         return {
             ...enProject, // Keep original ID/slug structure base? Or localized?
             // Actually we want the localized id for linking if needed, but the config from EN.
@@ -56,6 +60,7 @@ export async function getLocalizedProjects(
             data: {
                 ...configData, // 1. Config from Master (Single Source of Truth)
                 ...contentData, // 2. Text from Localized
+                video,
             },
         };
     });

@@ -45,6 +45,7 @@ Folder layout, conventions and design rules live in [AGENTS.md](AGENTS.md). What
     link: "https://github.com/..."
     demo: "https://..." # Optional: running app. Adds a "Live" badge and Demo/Code buttons
     image: "../../../assets/projects/my-image.png" # OR project-placeholder.svg
+    video: "/media/projects/my-project.mp4" # Optional: muted 2:1 loop in public/, under 800 KB. Plays over the image while the card is on screen
     ---
     ```
 2.  **Add Translation (Spanish - Optional):**
