@@ -6,4 +6,5 @@ date: 2026-12-04
 featured: true
 link: "https://github.com/MeloDev2111/ai-wrapped"
 image: "../../../assets/projects/ai-wrapped.webp"
+video: "/media/projects/ai-wrapped.mp4"
 ---
